@@ -8,6 +8,7 @@ import android.app.Service
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
@@ -58,11 +59,19 @@ internal class McpServerForegroundService : Service() {
     private fun ensureForeground() {
         if (foregroundActive) return
         try {
-            startForeground(
-                NOTIFICATION_ID,
-                buildNotification(this, EtaMcpServerHost.status.value),
-                ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
-            )
+            // Android 13 无 specialUse 前台服务类型（API 34 引入），降级为无类型启动
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
+                startForeground(
+                    NOTIFICATION_ID,
+                    buildNotification(this, EtaMcpServerHost.status.value),
+                    ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE,
+                )
+            } else {
+                startForeground(
+                    NOTIFICATION_ID,
+                    buildNotification(this, EtaMcpServerHost.status.value),
+                )
+            }
             foregroundActive = true
         } catch (failure: RuntimeException) {
             AndroidAgentLogger.warn("MCP foreground service start failed: type=${failure.safeLogType()}")

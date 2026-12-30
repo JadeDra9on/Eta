@@ -57,16 +57,12 @@ val buildMetadataSuffix = buildMetadata?.let { "+$it" }.orEmpty()
 
 android {
     namespace = "io.github.mangi.eta"
-    compileSdk {
-        version = release(37) {
-            minorApiLevel = 2
-        }
-    }
+    compileSdk = 37
     ndkVersion = libs.versions.ndk.get()
 
     defaultConfig {
         applicationId = "io.github.mangi.eta"
-        minSdk = 34
+        minSdk = 33
         targetSdk = 37
         // 版本号维护在根目录 version.properties，单独提交版本号更新不触发 main 分支 CI 构建。
         versionCode = appVersionCode
